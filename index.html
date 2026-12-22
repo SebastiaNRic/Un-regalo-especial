@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Para ti · Those Eyes</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script defer src="song.js"></script>
+</head>
+<body>
+  <div id="stars" aria-hidden="true"></div>
+  <main>
+    <section id="gift" aria-label="Ramo para ti">
+      <div class="signature">Para ti</div>
+      <div id="garden">
+        <svg viewBox="0 0 400 510" aria-hidden="true" id="drawing"></svg>
+        <span id="word" role="status"></span>
+      </div>
+      <div id="hint">
+        <div id="progress" aria-hidden="true"></div>
+        <span id="guide">Desliza el dedo sobre las flores</span>
+        <button id="listen" hidden>Seguir los destellos &rarr;</button>
+      </div>
+    </section>
+    <div id="trail" aria-hidden="true"></div>
+    <section id="song" hidden aria-label="Those Eyes de New West">
+      <button id="back">&larr; Volver al ramo</button>
+      <div><h1>Those Eyes</h1><small>New West</small></div>
+      <div id="video"></div>
+      <audio controls hidden></audio>
+      <div id="lyrics"><div id="english" lang="en"></div><div id="spanish"></div></div>
+      <div class="options">
+        <a href="https://www.youtube.com/watch?v=GDND88fqt1o" target="_blank" rel="noopener">YouTube</a>
+        <button id="choose">Elegir audio local</button>
+        <input id="file" type="file" accept="audio/*" hidden>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
