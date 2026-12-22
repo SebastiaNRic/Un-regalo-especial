@@ -2,7 +2,6 @@ const video = document.querySelector("#video");
 const audio = document.querySelector("audio");
 const english = document.querySelector("#english");
 const spanish = document.querySelector("#spanish");
-const file = document.querySelector("#file");
 const chorus = [
   "Porque todas esas pequeñas cosas que haces",
   "me recuerdan por qué me enamoré de ti.",
@@ -69,7 +68,7 @@ function mountPlayer() {
     playerVars:{playsinline:1, origin:location.origin},
     events:{onError:() => {
       video.hidden = true;
-      spanish.textContent = "Este vídeo no está disponible aquí. Elige un audio local o abre YouTube.";
+      spanish.textContent = "Este vídeo no está disponible aquí. Abre YouTube para escucharlo.";
     }}
   });
 }
@@ -77,7 +76,7 @@ function mountPlayer() {
 function connectVideo() {
   if (song.hidden || !audio.hidden) return;
   if (location.protocol === "file:") {
-    video.textContent = "Para escuchar aquí, elige el audio de Those Eyes en tu dispositivo.";
+    video.textContent = "Abre YouTube para escuchar Those Eyes.";
   } else if (window.YT?.Player) {
     mountPlayer();
   } else {
@@ -104,19 +103,6 @@ song.addEventListener("open", () => {
   audio.onerror = connectVideo;
   audio.src = "those-eyes.mp3";
 });
-
-document.querySelector("#choose").onclick = () => file.click();
-file.onchange = () => {
-  if (!file.files.length) return;
-  player?.destroy();
-  player = null;
-  video.hidden = true;
-  if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
-  audio.onerror = null;
-  audio.src = URL.createObjectURL(file.files[0]);
-  audio.hidden = false;
-  audio.play().catch(() => { spanish.textContent = "Pulsa reproducir o elige otro audio."; });
-};
 
 song.addEventListener("close", () => {
   clearInterval(timer);

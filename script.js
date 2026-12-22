@@ -14,7 +14,7 @@ const flowers = [
   [89, 178, 128, "#ffb47f", "Te extraño"],
   [314, 177, 126, "#f7a9da", "Me haces falta"],
   [151, 268, 137, "#fa7097", "Eres mi vida"],
-  [265, 274, 118, "#ffd1a4", "Hermosa"]
+  [265, 274, 118, "#ffd1a4", "Princesa Hermosa"]
 ];
 
 function path(d, stroke, width, fill = "none") {
@@ -48,8 +48,8 @@ function leaf(x,y,angle,size) {
   </g>`;
 }
 
-function stem(x,y) {
-  return `M${200+(200-x)*.22} 470 Q200 410 200 405 Q${x} ${y+80} ${x} ${y}`;
+function stem(x,y,dx=0,dy=0) {
+  return `M${200+(200-x)*.22} 470 Q200 410 200 405 Q${x+dx*.35} ${y+80+dy*.35} ${x+dx} ${y+dy}`;
 }
 
 stars.innerHTML = repeat(128,i => `<i class="${i%12 ? "" : "cross"}" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:-${Math.random()*6}s"></i>`);
@@ -72,34 +72,54 @@ const blooms = flowers.map(([x,y,size,color],i) => {
   button.style.cssText = `left:${x/4}%;top:${y/5.1}%;width:${size/4}%;--delay:-${i}s`;
   button.setAttribute("aria-label",`Descubrir flor ${i+1}`);
   button.innerHTML = flower(color,i);
-  button.onclick = () => reveal(i);
+  button.onclick = event => {
+    if (!event.detail) reveal(i);
+  };
   garden.append(button);
   progress.append(document.createElement("i"));
   return button;
 });
 
-function restore() {
-  if (active < 0) return;
-  blooms[active].classList.remove("active");
-  blooms[active].style.transform = "";
-  stems[active].setAttribute("d",stem(...flowers[active]));
-  word.classList.remove("show");
-  active = -1;
+const bends = flowers.map(() => ({dx:0,dy:0}));
+let frame;
+let lastTime = 0;
+let drift = 0;
+
+function sway(time) {
+  const dt = Math.min(40,time-lastTime);
+  lastTime = time;
+  frame = null;
+  bends.forEach((bend,i) => {
+    const [x,y,size] = flowers[i];
+    const moving = i === active && !reduced.matches;
+    const dx = moving ? drift + (x-200)*.08 : 0;
+    const dy = moving ? size*(i === 1 || i === 2 ? -.36 : .36) : 0;
+    const ease = 1-Math.exp(-dt/(moving ? 145 : 225));
+    if (Math.hypot(dx-bend.dx,dy-bend.dy) > .1) {
+      bend.dx += (dx-bend.dx)*ease;
+      bend.dy += (dy-bend.dy)*ease;
+      frame ??= requestAnimationFrame(sway);
+    } else {
+      bend.dx = dx;
+      bend.dy = dy;
+    }
+    blooms[i].style.transform = `translate(${bend.dx*100/size}%,${bend.dy*100/size}%) rotate(${bend.dx*.45+bend.dy*.08}deg)`;
+    stems[i].setAttribute("d",stem(x,y,bend.dx,bend.dy));
+  });
 }
 
-function reveal(i) {
+function reveal(i,offset=0) {
   clearTimeout(resetTimer);
+  drift = offset*.32;
+  frame ??= requestAnimationFrame(sway);
   if (active !== i) {
-    restore();
     active = i;
     const [x,y,size,color,message] = flowers[i];
-    const dy = i === 0 ? 86 : i < 3 ? -76 : 78;
-    blooms[i].classList.add("active");
-    blooms[i].style.transform = `translateY(${dy/size*100}%) rotate(${i%2 ? -16 : 16}deg)`;
-    stems[i].setAttribute("d",stem(x,y+dy));
-    word.style.cssText = `left:${x/4}%;top:${y/5.1}%;color:${color}`;
+    const lift = size*(i === 1 || i === 2 ? .19 : -.19);
+    word.style.cssText = `left:${x/4}%;top:${(y+lift)/5.1}%;color:${color};--glow:${color}55`;
     word.textContent = message;
     word.classList.add("show");
+    if (!reduced.matches) word.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],350);
     progress.children[i].classList.add("lit");
     blooms[i].setAttribute("aria-label",message);
     if (progress.querySelectorAll(".lit").length === flowers.length) {
@@ -107,14 +127,18 @@ function reveal(i) {
       listen.hidden = false;
     }
   }
-  resetTimer = setTimeout(restore,1900);
+  resetTimer = setTimeout(() => {
+    active = -1;
+    word.classList.remove("show");
+    frame ??= requestAnimationFrame(sway);
+  },2200);
 }
 
 function touch(event) {
   const box = garden.getBoundingClientRect();
   const index = flowers.findIndex(([x,y,size]) =>
     Math.hypot((event.clientX-box.left)*400/box.width-x,(event.clientY-box.top)*510/box.height-y) < size*.48);
-  if (index >= 0) reveal(index);
+  if (index >= 0) reveal(index,(event.clientX-box.left)*400/box.width-flowers[index][0]);
 }
 
 garden.onpointerdown = touch;
@@ -125,16 +149,26 @@ garden.onpointermove = event => {
 listen.onclick = () => {
   gift.inert = true;
   gift.classList.add("leaving");
-  trail.innerHTML = repeat(360,i => {
-    const t = i/360;
-    return `<i style="left:${50+Math.sin(t*10)*16+(Math.random()-.5)*12}%;top:${98-t*90+Math.random()*5}%;animation-delay:${t*1.5}s"></i>`;
-  });
+  if (!reduced.matches) {
+    trail.innerHTML = repeat(56,() => "<i></i>");
+    Array.from(trail.children).forEach((light,i) => {
+      const phase = i*2.4;
+      const route = Array.from({length:61},(_,step) => {
+        const t = step/60;
+        const x = Math.sin(t*2*Math.PI)*21 + Math.sin(phase+t*13)*5;
+        const y = 92-80*t + Math.cos(phase+t*9)*2;
+        const glow = .7+.3*Math.sin(phase+t*17);
+        return {transform:`translate(${x}vw,${y}vh) scale(${glow*1.5})`,opacity:glow*Math.min(1,t*7,(1-t)*5)};
+      });
+      light.animate(route,{duration:3500+400*Math.sin(phase),delay:i*30,easing:"ease-in-out"});
+    });
+  }
   setTimeout(() => {
     gift.hidden = true;
     song.hidden = false;
     document.querySelector("#back").focus({preventScroll:true});
     song.dispatchEvent(new Event("open"));
-  }, reduced.matches ? 0 : 1700);
+  }, reduced.matches ? 0 : 4400);
 };
 
 document.querySelector("#back").onclick = () => {

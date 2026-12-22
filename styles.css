@@ -1,20 +1,20 @@
-:root{color-scheme:dark;--blush:#ffc4dc;--dim:#c5abb9}
+:root{color-scheme:dark;--blush:#ce99ff;--dim:#c2a3da}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:black;color:#fff7ed;font-family:Georgia,serif;text-align:center}
+body{margin:0;background:black;color:#e4caff;font-family:Georgia,serif;text-align:center}
 button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-decoration:none;padding:12px}
 button:focus-visible,a:focus-visible{outline:1px solid var(--blush)}
 #gift,#song{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom))}
-#gift{background:radial-gradient(ellipse 46% 42% at 50% 45%,#590d351f,transparent);transition:opacity 1s}
-.signature,h1{font:italic clamp(32px,5.4svh,64px)/1.2 Georgia,serif;letter-spacing:-.045em;margin:0;color:#ffe8e9;text-shadow:0 0 25px #ff8eb073}
+#gift{background:radial-gradient(ellipse 46% 42% at 50% 45%,#590d351f,transparent);transition:opacity 1.8s ease-in-out}
+.signature,h1{font:italic min(10vw,clamp(32px,5.4svh,64px))/1.2 Georgia,serif;letter-spacing:-.045em;margin:0;color:var(--blush);text-shadow:0 0 25px #a04aff80}
+.dedication{max-width:min(88vw,34ch);margin:0 auto 15px;text-wrap:balance;font:italic clamp(18px,2.6svh,24px)/1.4 Georgia,serif}
 .signature:before,.signature:after{content:"✧";font:17px Georgia;color:#efbb88;margin:0 18px;vertical-align:middle}
 #garden{position:relative;width:min(100%,56svh,590px);aspect-ratio:400/510;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #drawing,.flower svg{display:block;width:100%;height:100%;overflow:visible}
-.flower{position:absolute;translate:-50% -50%;aspect-ratio:1;padding:0;border-radius:50%;transition:transform .65s cubic-bezier(.2,.9,.25,1.15);background:radial-gradient(closest-side,#ff649c24,transparent)}
+.flower{position:absolute;translate:-50% -50%;aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(closest-side,#ff649c24,transparent)}
 .flower svg{animation:breathe 5s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.flower.active{z-index:1;transition-duration:.3s}
-#word{position:absolute;translate:-50% -50%;pointer-events:none;font-style:italic;font-size:clamp(16px,min(5vw,3svh),26px);white-space:nowrap;z-index:2;text-shadow:0 1px 5px black,0 0 10px black,0 0 16px #ff6589;transition:opacity .25s;opacity:0}
-#word.show{opacity:1}
+#word{position:absolute;translate:-50% -50%;pointer-events:none;font-style:italic;font-size:clamp(16px,min(5vw,3svh),26px);white-space:nowrap;z-index:2;text-shadow:0 0 6px var(--glow),0 1px 5px black,0 0 10px black;transition:opacity .25s;opacity:0}
+#word.show{opacity:1;background:radial-gradient(ellipse,#080307b0,transparent 75%)}
 #hint{height:80px;color:var(--dim);font:italic clamp(16px,2svh,21px) Georgia,serif}
 #progress{display:flex;justify-content:center;gap:13px;margin:10px 0 16px}
 #progress i{width:7px;height:7px;border:1px solid #bf869d;rotate:45deg}
@@ -25,8 +25,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--blush)}
 #stars .cross{width:9px;height:9px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .leaving{opacity:0}
 #trail{z-index:3}
-#trail i{opacity:0;animation:light 1.4s ease-in-out;box-shadow:0 0 6px gold,0 0 12px #ff83ac}
-#song{gap:clamp(12px,3vh,36px);animation:appear 1s}
+#trail i{left:50%;top:0;width:4px;height:4px;opacity:0;animation:none;background:#fffbd4;box-shadow:0 0 5px 1px #ffe485,0 0 15px 4px #ffc34c88,0 0 32px 8px #ffd17d33}
+#song{gap:clamp(12px,3vh,36px);animation:appear 1.5s}
 #back,.options,small{font:14px Georgia,serif;color:var(--dim)}
 small{display:block;margin-top:10px;letter-spacing:.25em;text-transform:uppercase}
 #video{width:min(92%,500px);aspect-ratio:16/9;min-height:200px}
@@ -38,7 +38,6 @@ iframe{display:block;width:100%;height:100%;min-height:200px;border:none}
 audio{max-width:90%}
 @keyframes breathe{to{transform:rotate(4deg) scale(.97)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:.9}}
-@keyframes light{0%{opacity:0;transform:translateY(18px)}35%{opacity:1;transform:scale(2)}100%{opacity:0;transform:translateY(-40px)}}
 @keyframes appear{from{opacity:0}}
 @media(max-height:500px){.signature{font-size:22px}#garden{width:51svh}#hint{height:52px}#progress{margin:5px 0 8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
