@@ -55,18 +55,21 @@ const discovered = new Set();
 const blooms = flowers.map(([x,y,size],i) => {
   const button = document.createElement("button");
   button.className = "flower";
-  button.style.cssText = `left:${x/4}%;top:${y/4.4}%;width:${size/4}%;--delay:-${i*.7}s`;
+  button.style.cssText = `left:${x/4}%;top:${y/4.4}%;width:${size/4}%;color:${colors[i%colors.length]}`;
   button.setAttribute("aria-label",`Descubrir flor ${i+1}`);
   button.innerHTML = flower(colors[i%colors.length],i);
-  button.onclick = event => {
-    if (!event.detail) reveal(i);
-  };
+  button.onclick = () => reveal(i);
   garden.append(button);
   return button;
 });
 
+let glowTimer;
 function reveal(i) {
-  word.style.color = colors[i%colors.length];
+  clearTimeout(glowTimer);
+  garden.querySelector(".lit")?.classList.remove("lit");
+  blooms[i].classList.add("lit");
+  glowTimer = setTimeout(() => blooms[i].classList.remove("lit"),450);
+  word.style.color = blooms[i].style.color;
   word.textContent = messages[i];
   if (!reduced.matches) word.animate([{opacity:.25,transform:"translateY(4px)"},{opacity:1,transform:"none"}],280);
   blooms[i].setAttribute("aria-label",messages[i]);
@@ -77,32 +80,6 @@ function reveal(i) {
     listen.hidden = false;
   }
 }
-
-let drag;
-garden.onpointerdown = event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  const button = event.target.closest(".flower");
-  if (!button) return;
-  garden.setPointerCapture(event.pointerId);
-  const box = garden.getBoundingClientRect();
-  drag = {button,box,id:event.pointerId};
-  button.classList.add("held");
-  reveal(blooms.indexOf(button));
-};
-garden.onpointermove = event => {
-  if (event.pointerId !== drag?.id) return;
-  const {button,box} = drag;
-  const [x,y,size] = flowers[blooms.indexOf(button)];
-  const left = Math.max(size/2,Math.min(400-size/2,(event.clientX-box.left)*400/box.width));
-  const top = Math.max(size/2,Math.min(440-size/2,(event.clientY-box.top)*440/box.height));
-  button.style.transform = `translate(${(left-x)*100/size}%,${(top-y)*100/size}%) rotate(${(left-x)*.12}deg)`;
-};
-garden.onlostpointercapture = event => {
-  if (event.pointerId !== drag?.id) return;
-  drag.button.classList.remove("held");
-  drag.button.style.transform = "";
-  drag = null;
-};
 
 listen.onclick = () => {
   gift.inert = true;
