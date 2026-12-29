@@ -12,7 +12,9 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--blush)}
 .flower{position:absolute;translate:-50% -50%;aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(closest-side,#ff649c35,transparent)}
 .flower::after{content:"";position:absolute;inset:-25%;background:radial-gradient(closest-side,currentColor,transparent);opacity:0;transition:opacity .32s;pointer-events:none}
 .flower.lit::after{opacity:.55;transition-duration:.1s}
-.flower svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.flower svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;animation:breathe 4s ease-in-out infinite alternate}
+.flower:nth-child(even) svg{animation-delay:-2s;animation-direction:alternate-reverse}
+.flower:nth-child(3n) svg{animation-duration:5s;animation-delay:-3.5s}
 #word{position:absolute;left:50%;top:47%;translate:-50% -50%;pointer-events:none;font-style:italic;font-size:clamp(14px,4.7cqw,22px);white-space:nowrap;z-index:2;text-shadow:0 0 6px currentColor,0 1px 5px black,0 0 10px black}
 #word:empty:before{content:"♡";font:32px Georgia;color:var(--blush)}
 #hint{height:80px;color:var(--dim);font:italic clamp(16px,2svh,21px) Georgia,serif}
@@ -31,6 +33,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--blush)}
 #video,#cover{width:min(96vw,800px,115svh);aspect-ratio:16/9;min-height:200px;object-fit:cover}
 #video iframe{width:100%;height:100%;border:none}
 #watch{display:grid;gap:16px;justify-items:center;padding:8px 0}
+@keyframes breathe{from{transform:rotate(-4deg) scale(.96)}to{transform:rotate(4deg) scale(1.02)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:.9}}
 @keyframes appear{from{opacity:0}}
 @media(max-height:500px){.signature{font-size:22px}#garden{width:59svh}#hint{height:52px}#progress{margin:5px 0 8px}#song{gap:4px}}
