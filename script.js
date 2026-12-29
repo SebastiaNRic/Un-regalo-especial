@@ -1,5 +1,4 @@
 const garden = document.querySelector("#garden");
-const drawing = document.querySelector("#drawing");
 const word = document.querySelector("#word");
 const listen = document.querySelector("#listen");
 const guide = document.querySelector("#guide");
@@ -9,12 +8,20 @@ const trail = document.querySelector("#trail");
 const gift = document.querySelector("#gift");
 const song = document.querySelector("#song");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const colors = ["#e4acff","#ff8eb3","#ffd2a0","#b69cff","#ffb9d7"];
+const messages = [
+  "Te amo", "Mi cielo", "Adoro tu risa", "Mi alegría", "Te pienso",
+  "Mi princesa", "Me encantas", "Mi sol", "Qué linda eres", "Mi corazón",
+  "Tu mirada", "Mi vida", "Te extraño", "Mi ternura", "Mi lugar feliz",
+  "Tus ojitos", "Mi estrella", "Tú y yo", "Mi bonita", "Mi luz",
+  "Tus abrazos", "Mi amor", "Dulce tú", "Mi calma", "Siempre tú"
+];
 const flowers = [
-  [201, 94, 143, "#ff789e", "Te amo"],
-  [89, 178, 128, "#ffb47f", "Te extraño"],
-  [314, 177, 126, "#f7a9da", "Me haces falta"],
-  [151, 268, 137, "#fa7097", "Eres mi vida"],
-  [265, 274, 118, "#ffd1a4", "Princesa Hermosa"]
+  [199,111,46],[157,78,61],[100,66,65],[50,94,51],[39,145,58],
+  [55,202,66],[84,254,55],[123,296,64],[163,339,49],[200,379,59],
+  [239,343,54],[280,298,65],[321,251,55],[353,201,64],[362,141,55],
+  [349,91,57],[295,62,66],[241,78,54],[112,126,61],[148,158,39],
+  [281,121,58],[250,157,44],[136,254,41],[259,256,40],[201,300,54]
 ];
 
 function path(d, stroke, width, fill = "none") {
@@ -26,124 +33,75 @@ function repeat(count, draw) {
 }
 
 function flower(color, index) {
-  const petals = repeat(9, i => `<g transform="rotate(${40*i})">
+  const count = 6 + index%4;
+  const petals = repeat(count, i => `<g transform="rotate(${360*i/count})">
     ${path("M0 0 C-8 -15 -34 -47 -14 -58 Q-6 -65 0 -59 Q12 -67 18 -54 C28 -39 7 -12 0 0", color, .95, `url(#silk${index})`)}
-    ${repeat(17, j => path(`M0 -3 Q${(j-8)*3.7} -38 ${(j-8)*1.92} ${-58+Math.sin(j)*2}`, color+"85", .47))}
+    ${repeat(7, j => path(`M0 -3 Q${(j-3)*9} -38 ${(j-3)*5} ${-56+Math.sin(j)*2}`, color+"99", 1))}
   </g>`);
   return `<svg viewBox="-68 -68 136 136" aria-hidden="true">
     <defs><linearGradient id="silk${index}" x2="0" y2="1">
       <stop stop-color="${color}" stop-opacity=".55"/><stop offset=".5" stop-color="${color}" stop-opacity=".09"/><stop offset="1" stop-color="${color}" stop-opacity=".65"/>
     </linearGradient></defs>
     <g transform="rotate(${index*13})">${petals}</g>
-    <g transform="rotate(${index*13+20}) scale(.68)">${petals}</g>
-    <circle r="12" fill="#551e2c"/>
-    ${repeat(62,i => `<circle cx="${Math.cos(i*2.4)*Math.sqrt(i)*1.9}" cy="${Math.sin(i*2.4)*Math.sqrt(i)*1.9}" r="${i%3 ? 1 : 1.6}" fill="${i%4 ? "#ffe19b" : "#f49159"}"/>`)}
+    <g transform="rotate(${index*13+180/count}) scale(.68)">${petals}</g>
+    <circle r="15" fill="#9c543f"/>
+    ${repeat(21,i => `<circle cx="${Math.cos(i*2.4)*Math.sqrt(i)*3}" cy="${Math.sin(i*2.4)*Math.sqrt(i)*3}" r="2.6" fill="${i%4 ? "#ffe19b" : "#f49159"}"/>`)}
   </svg>`;
 }
 
-function leaf(x,y,angle,size) {
-  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
-    ${path("M0 0 Q-29 -40 0 -85 Q23 -47 0 0","#98d8b5",1,"#12392ec9")}
-    ${repeat(13,i => path(`M0 0 Q${(i-6)*3.9} -40 0 -85`,"#90cda88a",.65))}
-  </g>`;
-}
-
-function stem(x,y,dx=0,dy=0) {
-  return `M${200+(200-x)*.22} 470 Q200 410 200 405 Q${x+dx*.35} ${y+80+dy*.35} ${x+dx} ${y+dy}`;
-}
-
 stars.innerHTML = repeat(128,i => `<i class="${i%12 ? "" : "cross"}" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:-${Math.random()*6}s"></i>`);
-drawing.innerHTML = flowers.map(([x,y]) => path(stem(x,y),"#85bc94",2)).join("") +
-  repeat(6,i => {
-    const x = [40,110,151,258,299,366][i];
-    const y = [265,87,172,155,80,269][i];
-    return path(`M200 405 Q${x} ${y+100} ${x} ${y}`,"#87ad8e",1) +
-      repeat(8,j => `<circle cx="${x+Math.sin(j*4)*j*2}" cy="${y+j*6}" r="${1.5+j%3}" fill="#ffdbac"/>`);
-  }) +
-  [[202,388,-65,1.3],[208,379,58,1.4],[169,367,-37,1],[234,364,26,.93],[139,190,-18,1.1],[253,194,16,1.2],[113,307,-59,.92],[301,306,60,.95]].map(args=>leaf(...args)).join("") +
-  path("M200 405 C116 350 117 442 200 405 C280 354 280 446 200 405 M200 405 Q165 423 152 456 M200 405 Q230 441 252 449","#f3b2ae",2);
-
-const stems = drawing.querySelectorAll("path");
-let active = -1;
-let resetTimer;
-const blooms = flowers.map(([x,y,size,color],i) => {
+progress.innerHTML = repeat(5,() => "<i></i>");
+const discovered = new Set();
+const blooms = flowers.map(([x,y,size],i) => {
   const button = document.createElement("button");
   button.className = "flower";
-  button.style.cssText = `left:${x/4}%;top:${y/5.1}%;width:${size/4}%;--delay:-${i}s`;
+  button.style.cssText = `left:${x/4}%;top:${y/4.4}%;width:${size/4}%;--delay:-${i*.7}s`;
   button.setAttribute("aria-label",`Descubrir flor ${i+1}`);
-  button.innerHTML = flower(color,i);
+  button.innerHTML = flower(colors[i%colors.length],i);
   button.onclick = event => {
     if (!event.detail) reveal(i);
   };
   garden.append(button);
-  progress.append(document.createElement("i"));
   return button;
 });
 
-const bends = flowers.map(() => ({dx:0,dy:0}));
-let frame;
-let lastTime = 0;
-let drift = 0;
-
-function sway(time) {
-  const dt = Math.min(40,time-lastTime);
-  lastTime = time;
-  frame = null;
-  bends.forEach((bend,i) => {
-    const [x,y,size] = flowers[i];
-    const moving = i === active && !reduced.matches;
-    const dx = moving ? drift + (x-200)*.08 : 0;
-    const dy = moving ? size*(i === 1 || i === 2 ? -.36 : .36) : 0;
-    const ease = 1-Math.exp(-dt/(moving ? 145 : 225));
-    if (Math.hypot(dx-bend.dx,dy-bend.dy) > .1) {
-      bend.dx += (dx-bend.dx)*ease;
-      bend.dy += (dy-bend.dy)*ease;
-      frame ??= requestAnimationFrame(sway);
-    } else {
-      bend.dx = dx;
-      bend.dy = dy;
-    }
-    blooms[i].style.transform = `translate(${bend.dx*100/size}%,${bend.dy*100/size}%) rotate(${bend.dx*.45+bend.dy*.08}deg)`;
-    stems[i].setAttribute("d",stem(x,y,bend.dx,bend.dy));
-  });
-}
-
-function reveal(i,offset=0) {
-  clearTimeout(resetTimer);
-  drift = offset*.32;
-  frame ??= requestAnimationFrame(sway);
-  if (active !== i) {
-    active = i;
-    const [x,y,size,color,message] = flowers[i];
-    const lift = size*(i === 1 || i === 2 ? .19 : -.19);
-    word.style.cssText = `left:${x/4}%;top:${(y+lift)/5.1}%;color:${color};--glow:${color}55`;
-    word.textContent = message;
-    word.classList.add("show");
-    if (!reduced.matches) word.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],350);
-    progress.children[i].classList.add("lit");
-    blooms[i].setAttribute("aria-label",message);
-    if (progress.querySelectorAll(".lit").length === flowers.length) {
-      guide.hidden = true;
-      listen.hidden = false;
-    }
+function reveal(i) {
+  word.style.color = colors[i%colors.length];
+  word.textContent = messages[i];
+  if (!reduced.matches) word.animate([{opacity:.25,transform:"translateY(4px)"},{opacity:1,transform:"none"}],280);
+  blooms[i].setAttribute("aria-label",messages[i]);
+  discovered.add(i);
+  if (discovered.size <= progress.childElementCount) progress.children[discovered.size-1].classList.add("lit");
+  if (discovered.size === progress.childElementCount) {
+    guide.hidden = true;
+    listen.hidden = false;
   }
-  resetTimer = setTimeout(() => {
-    active = -1;
-    word.classList.remove("show");
-    frame ??= requestAnimationFrame(sway);
-  },2200);
 }
 
-function touch(event) {
+let drag;
+garden.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const button = event.target.closest(".flower");
+  if (!button) return;
+  garden.setPointerCapture(event.pointerId);
   const box = garden.getBoundingClientRect();
-  const index = flowers.findIndex(([x,y,size]) =>
-    Math.hypot((event.clientX-box.left)*400/box.width-x,(event.clientY-box.top)*510/box.height-y) < size*.48);
-  if (index >= 0) reveal(index,(event.clientX-box.left)*400/box.width-flowers[index][0]);
-}
-
-garden.onpointerdown = touch;
+  drag = {button,box,id:event.pointerId};
+  button.classList.add("held");
+  reveal(blooms.indexOf(button));
+};
 garden.onpointermove = event => {
-  if (event.buttons || event.pointerType === "touch") touch(event);
+  if (event.pointerId !== drag?.id) return;
+  const {button,box} = drag;
+  const [x,y,size] = flowers[blooms.indexOf(button)];
+  const left = Math.max(size/2,Math.min(400-size/2,(event.clientX-box.left)*400/box.width));
+  const top = Math.max(size/2,Math.min(440-size/2,(event.clientY-box.top)*440/box.height));
+  button.style.transform = `translate(${(left-x)*100/size}%,${(top-y)*100/size}%) rotate(${(left-x)*.12}deg)`;
+};
+garden.onlostpointercapture = event => {
+  if (event.pointerId !== drag?.id) return;
+  drag.button.classList.remove("held");
+  drag.button.style.transform = "";
+  drag = null;
 };
 
 listen.onclick = () => {
